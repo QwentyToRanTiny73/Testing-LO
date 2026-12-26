@@ -1,0 +1,183 @@
+---
+const base = import.meta.env.BASE_URL;
+---
+
+<section class="harvest" aria-labelledby="school-title">
+  <video id="harvest-film" aria-hidden="true" muted playsinline loop preload="none"
+    poster={base + 'winery/harvest.webp'} data-full={base + 'winery/harvest.mp4'}
+    data-small={base + 'winery/harvest-small.mp4'}></video>
+  <div class="copy">
+    <p class="subject">Технология и энология</p>
+    <h1 id="school-title">Школа <em>виноделия</em></h1>
+    <p class="summary">Изучайте химию вина на практике. Проведите свою партию от виноградника до розлива.</p>
+    <div class="actions">
+      <a href={base + 'courses'}>Выбрать курс
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M3 12h17m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+      <a href={base + 'winery/'}>Винодельня А‑17</a>
+    </div>
+  </div>
+  <button hidden type="button" aria-controls="harvest-film" aria-label="Воспроизвести видео">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+      <path class="play" d="M6 3.6v16.8L21 12z"/>
+      <path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/>
+    </svg>
+  </button>
+</section>
+
+<script>
+  import { autoplayAllowed } from '../lib/motion';
+
+  const video = document.querySelector<HTMLVideoElement>('#harvest-film')!;
+  const toggle = document.querySelector<HTMLButtonElement>('.harvest button')!;
+  let enabled = autoplayAllowed();
+  let visible = false;
+
+  function updateControl() {
+    toggle.classList.toggle('running', !video.paused);
+    toggle.title = video.paused ? 'Воспроизвести видео' : 'Приостановить видео';
+    toggle.setAttribute('aria-label', toggle.title);
+  }
+
+  function sync() {
+    if (!enabled || !visible || document.hidden) {
+      video.pause();
+      return;
+    }
+    if (!video.src) {
+      video.src = (matchMedia('(max-width: 760px)').matches ? video.dataset.small : video.dataset.full)!;
+    }
+    video.play().catch(error => {
+      if (error.name !== 'AbortError') enabled = false;
+      updateControl();
+    });
+  }
+
+  if (video.canPlayType('video/mp4')) {
+    toggle.hidden = false;
+    video.addEventListener('play', updateControl);
+    video.addEventListener('pause', updateControl);
+    video.addEventListener('error', () => {
+      enabled = false;
+      toggle.hidden = true;
+      video.removeAttribute('src');
+      video.load();
+    }, { once: true });
+    toggle.addEventListener('click', () => {
+      enabled = video.paused;
+      sync();
+    });
+    document.addEventListener('visibilitychange', sync);
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', event => {
+      if (event.matches) {
+        enabled = false;
+        sync();
+      }
+    });
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(video);
+  }
+</script>
+
+<style>
+  .harvest {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    min-height: max(506px, 42vw);
+    background-color: #171611;
+    color: #fffaf0;
+  }
+  video, .harvest::after {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    object-position: 74% center;
+    z-index: -2;
+  }
+  .harvest::after {
+    content: "";
+    z-index: -1;
+    background: linear-gradient(90deg, #130e0ada, #140e09c7 30%, #170f058c 45%, transparent 65%),
+                linear-gradient(0deg, #110b0638, transparent 33%);
+  }
+  .copy { width: 86%; margin: 0 auto; padding: 48px 0; padding-left: max(0px, 43vw - 560px); }
+  .subject {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #efd095;
+    font-size: 12px;
+    letter-spacing: .19em;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .subject::before { content: ""; height: 1px; width: 38px; background: currentColor; }
+  h1 {
+    margin: 22px 0;
+    font: 400 clamp(74px, 7.3vw, 116px)/.93 Georgia, 'Times New Roman', serif;
+    letter-spacing: -.04em;
+  }
+  h1 em { display: block; }
+  .summary { width: min(41vw, 410px); font-size: clamp(16px, 1.28vw, 19px); line-height: 1.55; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 50px;
+    padding: 0 22px;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 600;
+    border: 1px solid #fff3da94;
+    background: #170f083b;
+  }
+  .actions a:first-child { color: #521828; background: #fff6e3; }
+  .actions a:first-child:hover { background: white; }
+  .actions a:last-child:hover, button:hover { background: #442c1dba; }
+  .harvest :focus-visible { outline: 3px solid white; outline-offset: 4px; }
+  button {
+    position: absolute;
+    bottom: 24px;
+    right: 3%;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid #fffc;
+    background: #130e098c;
+  }
+  button svg { margin: auto; }
+  .running .play, button:not(.running) .pause { display: none; }
+  @media (min-width: 761px) and (max-width: 979px) {
+    .copy { width: 91%; }
+    .actions a { font-size: 14px; padding: 0 14px; }
+  }
+  @media (max-width: 760px) {
+    .harvest {
+      --scene: clamp(260px, 81vw, 384px);
+      min-height: 0;
+      padding-top: calc(var(--scene) - 66px);
+    }
+    video { height: var(--scene); object-position: 85% center; }
+    .harvest::after {
+      height: calc(var(--scene) + 1px);
+      background: linear-gradient(0deg, #171611 2%, #171611e0 14%, transparent 44%);
+    }
+    .copy { width: min(90%, 520px); padding: 0 0 32px; }
+    .subject { font-size: 10px; }
+    h1 { font-size: clamp(54px, 15vw, 74px); line-height: .96; margin: 15px 0; }
+    .summary { width: 100%; font-size: 15px; }
+    .actions { gap: 10px; margin-top: 22px; }
+    .actions a { padding: 0 5px; flex: 1; font-size: clamp(13px, 3.6vw, 15px); gap: 6px; min-height: 46px; }
+    button { top: 16px; right: 5%; }
+  }
+</style>

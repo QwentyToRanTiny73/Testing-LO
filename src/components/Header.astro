@@ -1,4 +1,5 @@
 ---
+import { Grapes } from './winery/Icon';
 const base = import.meta.env.BASE_URL;
 const currentPath = Astro.url.pathname;
 
@@ -29,6 +30,7 @@ const groups: NavGroup[] = [
     id: 'practice',
     label: 'Практика',
     items: [
+      { href: `${base}winery/`, label: 'Винодельня', icon: '🍇', hint: 'Партия А-17 · шесть заданий на карте' },
       { href: `${base}simulator`, label: 'Симулятор', icon: '🎮', hint: 'Решения от сбора урожая до розлива' },
       { href: `${base}study`, label: 'Флэш-карты', icon: '🃏', hint: 'Интервальное повторение по модулям' },
       { href: `${base}quiz`, label: 'Квиз', icon: '❓', hint: 'Вопросы на понимание с разбором' },
@@ -70,9 +72,9 @@ const linkCls = (on: boolean) =>
   </a>
   <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="flex items-center justify-between h-16 gap-3">
-      <a href={base} class="flex items-center gap-2 font-bold text-wine-800 dark:text-wine-400 text-lg flex-shrink-0">
-        <span class="text-2xl" aria-hidden="true">🍷</span>
-        <span class="hidden sm:inline md:hidden lg:inline">Школа виноделия</span>
+      <a href={base} class="flex items-center gap-1.5 font-serif font-bold text-wine-800 dark:text-wine-400 text-xl sm:text-2xl flex-shrink-0" aria-label="Testing-LO — на главную школы">
+        <span class="flex w-7 sm:w-8"><Grapes /></span>
+        <span class="md:hidden lg:inline">Testing-LO</span>
       </a>
 
       <!-- Основная навигация -->

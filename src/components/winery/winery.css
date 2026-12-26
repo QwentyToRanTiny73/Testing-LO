@@ -1,0 +1,630 @@
+.winery {
+  --wine: #78162d;
+  --olive: #657134;
+  --ink: #32271f;
+  --muted: #715f4f;
+  --paper: #fffcf4;
+  --line: #ded0b8;
+  --serif: Georgia, 'Times New Roman', serif;
+  --shadow: 0 4px 14px #48280b0b, 0 14px 40px #48280b08;
+  --radius: 20px;
+  min-height: 100svh;
+  background: #f9f4e9;
+  color: var(--ink);
+  font-size: 15px;
+  padding-bottom: 32px;
+}
+
+.winery button, .winery a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  transition: background-color .18s, color .18s, box-shadow .18s;
+}
+.winery button:disabled { cursor: default; opacity: .48; }
+.winery :focus-visible { outline: 3px solid #16627d; outline-offset: 3px; }
+.winery h1, .winery h2, .brand {
+  font: bold 32px/1.1 var(--serif);
+  color: var(--wine);
+  letter-spacing: -.025em;
+}
+.winery h1 { font-size: clamp(40px, 3.6vw, 56px); }
+.winery h2 { font-size: clamp(25px, 2.2vw, 34px); }
+.winery svg { flex: none; }
+.game-width { margin: auto; width: min(92%, 1460px); }
+.game-header { background: var(--paper); border-bottom: 1px solid var(--line); }
+.game-header .game-width, .game-title, .station-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.game-header .game-width { height: 80px; }
+.brand { font-size: 27px; }
+.brand small {
+  display: block;
+  font: 500 10px/1.5 Inter, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .13em;
+  color: var(--muted);
+}
+.game-header nav { display: flex; height: 100%; gap: clamp(20px, 3vw, 54px); }
+.game-header nav button {
+  padding: 3px 4px 0;
+  font-weight: 500;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+}
+.game-header nav button[aria-current] { border-color: var(--wine); color: var(--wine); }
+.game-header nav button:hover, .brand:hover, .lesson:hover { color: #a12240; }
+.year {
+  height: 44px;
+  padding: 0 15px;
+  border: 1px solid #cbb99c;
+  border-radius: 100px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.year svg, .back, .seasons button { color: var(--wine); }
+.game-title { margin: clamp(22px, 2.5vw, 40px) 0 clamp(18px, 1.8vw, 30px); }
+.game-title > div:first-child { display: flex; align-items: center; gap: 22px; }
+.batch {
+  padding-left: 22px;
+  border-left: 1px solid #c4b397;
+  font: 20px/1.3 var(--serif);
+  color: var(--muted);
+}
+.season { width: min(23vw, 310px); }
+.season > div { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: 14px; }
+.season strong { color: var(--wine); }
+.season [role=progressbar] { margin-top: 9px; }
+.season span { flex: 1; background: #e4d8c3; height: 7px; border-radius: 4px; }
+.season .filled { background: var(--olive); }
+.notice { margin: 12px 0; color: var(--wine); }
+
+/* Камера двигает панораму, а метки сохраняют размер и область нажатия. */
+.playfield {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(350px, 30vw, 466px);
+  gap: clamp(18px, 1.8vw, 30px);
+  align-items: start;
+}
+.map-wrap { min-width: 0; }
+.estate {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 3/2;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  user-select: none;
+  background: #c9c19b;
+}
+.estate::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #52260936, inset 0 -45px 52px -30px #250e036b;
+  pointer-events: none;
+}
+.estate img { width: 100%; height: 100%; pointer-events: none; transition: transform .6s cubic-bezier(.22,.7,.25,1); }
+.estate.zoomed { cursor: grab; touch-action: none; }
+.estate[data-dragging] { cursor: grabbing; }
+.estate[data-dragging] img, .estate[data-dragging] .marker { transition: none; }
+.estate .marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: #fff9e9;
+  border: 1.5px solid #f3deb1;
+  color: #362715;
+  font: bold clamp(16px, 1.28vw, 21px) var(--serif);
+  white-space: nowrap;
+  border-radius: 40px;
+  padding: 9px 16px;
+  box-shadow: 0 0 0 2px #55320d40, 0 4px 10px #24160463;
+  transition: left .6s cubic-bezier(.22,.7,.25,1), top .6s cubic-bezier(.22,.7,.25,1), background-color .18s;
+}
+.marker::after {
+  position: absolute;
+  top: 100%;
+  content: '';
+  width: 0;
+  height: 0;
+  border: 6px solid transparent;
+  border-top: 8px solid #fff9e9;
+  filter: drop-shadow(0 2px 1px #3d231485);
+}
+.marker.done { color: #495c20; }
+.estate .marker[aria-current], .estate .marker:hover {
+  color: #fffaf0;
+  background: var(--wine);
+  box-shadow: 0 0 0 3px #fff3da68, 0 4px 14px #2c0c037d;
+}
+.marker[aria-current]::after, .marker:hover::after { border-top-color: var(--wine); }
+.map-tools {
+  position: absolute;
+  z-index: 1;
+  left: 18px;
+  right: 18px;
+  bottom: 18px;
+  display: flex;
+  pointer-events: none;
+}
+.zoom-controls, .fit {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  border-radius: 12px;
+  background: #fffaf0f5;
+  box-shadow: 0 3px 12px #29160245;
+  font-weight: 600;
+  font-size: 14px;
+}
+.zoom-controls { margin-left: auto; }
+.zoom-controls button { width: 44px; height: 44px; border-radius: 12px; }
+.zoom-controls output { width: 62px; text-align: center; border-inline: 1px solid var(--line); }
+.fit { padding: 0 14px; }
+.winery .back, .zone-list, .marker-number, .thumb { display: none; }
+
+/* У каждого помещения свой кадр и прибор с текущими показаниями. */
+.station, .empty-page, .journal, .winery dialog {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.station { display: flex; flex-direction: column; min-width: 0; align-self: stretch; }
+.scene {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 18px 20px;
+  height: clamp(124px, 10.4vw, 170px);
+  overflow: hidden;
+  isolation: isolate;
+  background: #594632;
+}
+.scene-art {
+  position: absolute;
+  width: 100%;
+  aspect-ratio: 2.25;
+  background-size: 200% 300%;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.scene .scene-art { z-index: -2; }
+.filler span {
+  position: absolute;
+  top: 36.5%;
+  height: 9.5%;
+  width: .58%;
+  background: linear-gradient(90deg, #561021, #ce5260, #63101c);
+  transform-origin: top;
+  animation: pour ease-in-out both;
+}
+@keyframes pour {
+  0% { transform: scaleY(0); }
+  14%, 85% { transform: scaleY(1); }
+  100% { transform: translateY(100%) scaleY(0); }
+}
+.scene::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(30deg, #180900db 0%, #27170667 45%, transparent 76%);
+}
+.readout { color: white; text-shadow: 0 1px 4px #271105; margin-bottom: 2px; }
+.readout span { font-size: 12px; font-weight: 500; }
+.readout strong { display: block; font-size: 23px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.dial {
+  width: 54px;
+  height: 54px;
+  border: 4px solid #d5ab72;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f8efd9 52%, transparent 53%),
+    conic-gradient(from 130deg, #f8efd9 100deg, transparent 100deg),
+    repeating-conic-gradient(#432813 0 2deg, #f8efd9 2deg 13deg);
+  box-shadow: 0 0 0 1px #69431e, inset 0 0 0 2px #f8efd9, 0 2px 5px #1c0c0385;
+  position: relative;
+}
+.needle {
+  position: absolute;
+  left: calc(50% - 1.5px);
+  bottom: 50%;
+  width: 3px;
+  height: 44%;
+  border-radius: 100% 100% 0 0;
+  background: #a70f28;
+  transform-origin: bottom;
+  transition: transform .45s cubic-bezier(.27,1.3,.52,1);
+}
+.dial::after {
+  content: '';
+  position: absolute;
+  inset: 42%;
+  background: var(--ink);
+  border-radius: 50%;
+}
+.sight-glass {
+  position: relative;
+  width: 21px;
+  height: 60px;
+  background: #fff9e4b3;
+  border: 2px solid #e5dac0;
+  border-block: 5px solid #cba66a;
+  border-radius: 5px;
+  box-shadow: 0 1px 7px #26100099;
+}
+.sight-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(#66432c 0 1px, transparent 1px 5px) right/5px 100% no-repeat,
+    linear-gradient(90deg, transparent, #ffffff85 20%, transparent 38%);
+}
+.liquid {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  background: linear-gradient(to right, #740723, #c73a43, #75091f);
+  transition: height .42s ease;
+}
+.station-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(16px, 1.55vw, 26px);
+  gap: clamp(13px, 1.18vw, 21px);
+}
+.station-heading h2:focus { outline: none; }
+.step-through { display: flex; gap: 6px; }
+.step-through button, .adjust-buttons button, .retry {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  color: var(--wine);
+}
+.station button:not(.primary):enabled:hover, .year:hover, .zoom-controls button:enabled:hover,
+.fit:hover, .zone-list button:hover, .seasons button:hover, .journal button:hover { background-color: #f1e7d2; }
+.question, .result, .winery dialog p, .empty-page p { font-size: clamp(15px, 1.13vw, 17px); line-height: 1.55; }
+.primary {
+  width: 100%;
+  background: var(--wine);
+  border-radius: 11px;
+  color: #fffaf1;
+  min-height: 48px;
+  font-weight: 600;
+  margin-top: auto;
+  padding: 10px;
+}
+.winery .primary:disabled { opacity: .74; }
+.primary:enabled:hover { background: #941b3c; }
+.lesson { font-size: 13px; font-weight: 500; color: var(--muted); align-self: center; }
+.lesson:hover { text-decoration: underline; }
+
+.chart {
+  position: relative;
+  display: flex;
+  height: clamp(110px, 9.2vw, 150px);
+  margin: 12px 0 28px 25px;
+  font-variant-numeric: tabular-nums;
+}
+.grid-line {
+  position: absolute;
+  width: 100%;
+  height: 1px;
+  background: #e6decb;
+  color: var(--muted);
+  font-size: 12px;
+}
+.grid-line span { position: absolute; right: calc(100% + 8px); transform: translateY(-50%); }
+.chart button {
+  flex: 1;
+  position: relative;
+  align-items: flex-end;
+  padding: 0 2%;
+  font-size: 13px;
+  border-radius: 6px;
+}
+.bar {
+  position: relative;
+  width: 100%;
+  max-width: 46px;
+  background: linear-gradient(#a6ad54, #81893d);
+  border-radius: 5px 5px 0 0;
+  transform-origin: bottom;
+  animation: chart-rise .45s ease-out;
+}
+.bar b, .hour { position: absolute; left: 50%; transform: translateX(-50%); }
+.bar b { bottom: calc(100% + 4px); font-weight: 600; }
+.hour { top: calc(100% + 7px); color: var(--muted); font-size: 12px; }
+.chart [aria-pressed=true] .bar { background: linear-gradient(#a01a3c, var(--wine)); }
+.chart [aria-pressed=true] :is(b, .hour) { color: var(--wine); font-weight: 700; }
+@keyframes chart-rise { from { transform: scaleY(.1); } }
+.samples, .lab-choices { display: flex; gap: 8px; }
+.lab-choices { flex-direction: column; }
+.samples button, .lab-choices button, .zone-list button, .seasons button {
+  padding: 12px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #fffaf0;
+  font-size: 14px;
+}
+.samples button { flex: 1; flex-direction: column; gap: 4px; font-size: 13px; }
+.samples b { font-size: 16px; }
+.station button[aria-pressed=true]:not(.chart button), .seasons button[aria-pressed=true] {
+  color: var(--wine);
+  border-color: var(--wine);
+  background: #f9e9e9;
+  box-shadow: inset 0 0 0 1px var(--wine);
+}
+.adjustment { display: grid; text-align: center; gap: 10px; }
+.adjustment label { font-size: 14px; color: var(--muted); }
+.adjust-buttons { display: flex; align-items: center; justify-content: space-evenly; }
+.adjust-buttons button { width: 44px; height: 44px; }
+.adjustment output { min-width: 108px; font-size: 24px; font-weight: 600; color: var(--wine); }
+.adjustment input { accent-color: var(--wine); width: 100%; height: 30px; cursor: pointer; }
+.right { color: #486025; }
+.wrong { color: #9c3e1a; }
+.result p { margin-top: 12px; }
+.result-actions { display: flex; gap: 12px; margin-top: auto; }
+.result-actions .retry { flex: none; width: 48px; height: 48px; border-radius: 11px; }
+
+/* Выбор сезона, журнал и итоговая этикетка. */
+.winery dialog { width: min(390px, 95vw); max-height: 90svh; overflow-y: auto; margin: auto; color: var(--ink); }
+.winery dialog::backdrop { background: #23150785; backdrop-filter: blur(4px); }
+.winery dialog form, .empty-page { display: grid; gap: 20px; padding: 26px; }
+.winery dialog input {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 22px;
+  text-align: center;
+  width: 100%;
+  min-width: 0;
+}
+.winery dialog .station-heading button { width: 38px; height: 38px; }
+.seasons { display: flex; gap: 8px; flex-wrap: wrap; }
+.seasons button { padding: 10px 14px; }
+.journal li + li { border-top: 1px solid var(--line); }
+.journal button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 150px 180px 1fr 85px 20px;
+  text-align: left;
+  padding: 22px 24px;
+}
+.journal time { color: var(--muted); font-size: 13px; }
+.journal span { overflow-wrap: anywhere; }
+.empty-page { text-align: center; justify-items: center; padding: 64px 24px; }
+.empty-page svg { color: var(--wine); }
+.empty-page p { max-width: 395px; }
+.empty-page button { max-width: 265px; }
+.empty-page button svg { color: inherit; }
+.vintage { margin: 0 auto; width: min(100%, 340px); }
+.label-stage { position: relative; margin-bottom: 20px; }
+.label-stage video {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .45s;
+}
+.label-stage .show-film { opacity: 1; transition-duration: .15s; }
+.label-replay { width: 100%; color: var(--wine); min-height: 46px; }
+.label-replay:hover { text-decoration: underline; }
+.wine-label {
+  margin: 0 auto;
+  color: var(--wine);
+  padding: 28px;
+  border: 7px double #b59963;
+  text-align: center;
+  box-shadow: var(--shadow);
+  background: var(--paper);
+}
+.wine-label span { font-size: 13px; text-transform: uppercase; letter-spacing: .16em; }
+.wine-label svg { margin: 0 auto 8px; }
+.wine-label img { aspect-ratio: 1.65; object-fit: cover; border-radius: 60% 60% 5px 5px; margin: 18px 0; }
+.wine-label strong { display: block; font: 50px/1.3 var(--serif); color: var(--ink); }
+
+@media (min-width: 980px) and (max-width: 1240px) {
+  .game-width { width: 95%; }
+  .estate .marker { padding: 9px 10px; font-size: 15px; }
+  .estate { aspect-ratio: 1.32; }
+  .estate img { object-fit: cover; }
+  .station-body { gap: 11px; }
+}
+
+@media (max-width: 979px) {
+  .winery { --radius: 16px; position: relative; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .game-header .game-width { height: 64px; }
+  .game-header nav {
+    position: fixed;
+    bottom: 0;
+    inset-inline: 0;
+    z-index: 3;
+    height: auto;
+    background: var(--paper);
+    gap: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    box-shadow: 0 -2px 10px #48280b0c;
+    border-top: 1px solid var(--line);
+  }
+  .game-header nav button {
+    flex: 1;
+    height: 64px;
+    border: 0;
+    border-top: 3px solid transparent;
+    font-size: 13px;
+    flex-direction: column;
+    gap: 3px;
+    padding: 0;
+  }
+  .brand { font-size: 23px; }
+  .brand svg { width: 32px; }
+  .brand small { font-size: 9px; }
+  .year { padding: 0 12px; font-size: 13px; }
+  .game-title { margin: 18px 0; }
+  .game-title > div:first-child { gap: 4px; align-items: start; flex-direction: column; }
+  .winery h1 { font-size: 34px; }
+  .winery h2 { font-size: 28px; }
+  .batch { padding: 0; border: 0; font: 14px/1.2 Inter, sans-serif; }
+  .season { width: 180px; }
+  .season > div { font-size: 13px; }
+  .season span { height: 6px; }
+  .playfield { display: block; }
+  .map-wrap { transition: visibility 0s, opacity .28s; }
+  .playing .map-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    visibility: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .24s .32s, visibility 0s .56s;
+  }
+  .playing .estate .marker { visibility: hidden !important; }
+  .playing .map-tools * { pointer-events: none; }
+  .playing .zone-list { display: none; }
+  .playing .back { display: inline-flex; color: var(--wine); font-weight: 600; min-height: 44px; }
+  .playing h1, .playing .batch, .winery:not(.playing) .station { display: none; }
+  .playing .game-title { margin: 10px 0; }
+  .station { max-width: 540px; margin: 0 auto; animation: enter-zone .56s ease-out; }
+  @keyframes enter-zone {
+    0%, 50% { opacity: 0; transform: translateY(14px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .scene { height: clamp(110px, 32vw, 178px); padding: 16px; }
+  .chart { height: clamp(112px, 16svh, 145px); }
+  .station-body { padding: 18px; gap: 15px; }
+  .step-through button { width: 40px; height: 40px; }
+  .journal button { grid-template-columns: 1fr auto; gap: 6px 12px; padding: 16px; font-size: 14px; }
+  .journal time { grid-column: 2; grid-row: 1; }
+  .journal svg { display: none; }
+  .journal strong { text-align: right; }
+}
+
+@media (max-width: 759px) {
+  .game-width { max-width: 560px; }
+  .estate .marker {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    font-family: Inter, sans-serif;
+    font-size: 17px;
+  }
+  .marker-number { display: inline; }
+  .marker-name, .marker svg, .fit span { display: none; }
+  .estate .marker.done { background: var(--olive); color: white; }
+  .estate .marker.done::after { border-top-color: var(--olive); }
+  .map-tools { inset: auto 9px 9px; }
+  .zoom-controls button { width: 40px; height: 40px; }
+  .zoom-controls output { font-size: 12px; width: 52px; }
+  .fit { padding: 0 10px; }
+  .zone-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-top: 14px; }
+  .zone-list button {
+    padding: 10px;
+    gap: 8px;
+    min-height: 54px;
+    text-align: left;
+    justify-content: flex-start;
+    font-weight: 500;
+    line-height: 1.22;
+    background: var(--paper);
+  }
+  .zone-list .marker-number {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    background: #f4e8d8;
+    color: var(--wine);
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .zone-list .done .marker-number { background: var(--olive); color: white; }
+  .season { width: 34%; min-width: 101px; }
+  .season > div:first-child { display: block; font-size: 11px; text-align: right; }
+  .season strong { display: block; font-size: 14px; }
+  .season [role=progressbar] { margin-top: 4px; gap: 3px; }
+  .winery h1 { font-size: clamp(24px, 7vw, 34px); }
+}
+
+@media (max-width: 390px) {
+  .game-width { width: calc(100% - 24px); }
+  .game-header .game-width { height: 57px; }
+  .game-header .brand { font-size: 21px; gap: 5px; }
+  .brand small { font-size: 8px; letter-spacing: .08em; }
+  .brand svg { width: 27px; }
+  .game-header .year { font-size: 12px; gap: 6px; padding: 0 9px; height: 40px; }
+  .game-title { margin: 12px 0; }
+  .zone-list { gap: 7px; margin-top: 10px; }
+  .zone-list button { gap: 6px; font-size: 13px; padding: 8px; min-height: 48px; }
+  .zone-list .marker-number { width: 24px; height: 24px; }
+  .station-body { gap: 12px; padding: 14px; }
+  .winery h2 { font-size: 23px; }
+  .step-through { gap: 4px; }
+  .hour { font-size: 11px; }
+  .chart button { font-size: 12px; }
+  .winery .estate .marker { width: 40px; height: 40px; font-size: 16px; }
+  .map-tools { inset: auto 6px 6px; }
+  .marker::after { border-top-width: 5px; }
+  .samples button { padding: 10px 2px; }
+}
+
+@media (max-width: 759px) and (min-height: 710px) and (max-aspect-ratio: 3/5) {
+  .game-title { margin: 20px 0; }
+  .zone-list button {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto minmax(46px, auto);
+    gap: 0 7px;
+    padding: 0 8px;
+    font-size: 13px;
+    overflow: hidden;
+  }
+  .thumb {
+    display: block;
+    position: relative;
+    grid-column: 1 / -1;
+    overflow: hidden;
+    height: clamp(36px, (100svh - 420px - 61vw - env(safe-area-inset-bottom)) / 3, 84px);
+    margin-inline: -8px;
+  }
+}
+
+@media (max-width: 979px) and (max-height: 710px) {
+  .playing .game-header nav { position: absolute; }
+  .playing .game-title { margin: 3px 0; }
+  .playing .scene { height: 86px; padding: 12px; }
+  .playing .station-body { gap: 8px; padding: 10px 12px; }
+  .playing .question { font-size: 14px; line-height: 1.4; }
+  .playing .chart { height: 98px; margin-block: 9px 26px; }
+  .playing .primary { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .winery * { animation: none !important; transition: none !important; }
+  .filler { display: none; }
+}
+@media print {
+  .winery :is(.game-header, .game-title, .primary, .notice, .label-replay, .label-stage video) { display: none; }
+  .winery { padding: 0; background: white; }
+  .wine-label { box-shadow: none; break-inside: avoid; }
+}

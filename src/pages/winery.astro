@@ -1,0 +1,22 @@
+---
+import Winery from '../components/winery/Winery';
+import '../styles/global.css';
+import '../components/winery/winery.css';
+const base = import.meta.env.BASE_URL;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Винодельня · Партия А-17 | Школа виноделия</title>
+    <meta name="description" content="Пройдите сезон на винодельне. Шесть практических заданий от виноградника до розлива, журнал решений и этикетка вашего урожая." />
+    <link rel="icon" type="image/svg+xml" href={base + 'favicon.svg'} />
+    <link rel="preload" as="image" href={base + 'winery/estate.webp'} />
+  </head>
+  <body>
+    <Winery client:load />
+    <noscript>Для интерактивной карты и журнала включите JavaScript в браузере.</noscript>
+  </body>
+</html>

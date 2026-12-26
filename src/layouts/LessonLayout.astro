@@ -14,6 +14,7 @@ import { plural, lessonsLabel } from '../lib/plural';
 import CheckpointCard from '../components/course/CheckpointCard.astro';
 import { getStageById, type Checkpoint } from '../data/process';
 import { practiceByModule } from '../data/practice';
+import { zones } from '../data/winery';
 
 interface LessonRef {
   title: string;
@@ -53,6 +54,7 @@ const base = import.meta.env.BASE_URL;
 const moduleQuizCount = quizQuestions.filter(q => q.moduleId === lesson.data.module).length;
 const moduleCardCount = flashcards.filter(f => f.moduleId === lesson.data.module).length;
 const practice = practiceByModule[lesson.data.module] ?? [];
+const wineryZone = zones.find(zone => zone.lesson === lesson.slug);
 
 const stage = module?.stage ? getStageById(module.stage) : undefined;
 const crossesModule = !!nextLesson && nextLesson.moduleId !== lesson.data.module;
@@ -142,6 +144,12 @@ const nextCourseHref = nextCourse
 
           <h1 class="text-3xl font-bold text-stone-900 dark:text-stone-100 mb-3">{lesson.data.title}</h1>
           <p class="text-lg text-stone-600 dark:text-stone-400">{lesson.data.summary}</p>
+          {wineryZone && (
+            <a href={`${base}winery/?zone=${wineryZone.id}`}
+              class="btn-secondary mt-4 text-wine-800 dark:text-wine-300">
+              <span aria-hidden="true">🍇</span> Задание на винодельне · {wineryZone.name} →
+            </a>
+          )}
 
           {lesson.data.tags.length > 0 && (
             <div class="flex flex-wrap gap-2 mt-4">
